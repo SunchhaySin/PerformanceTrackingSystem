@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+:root {
+  /* Primary (orange) */
+  --color-primary-subtle: #FFF5EB;   /* hover backgrounds, page tint */
+  --color-primary-soft: #FFE6CC;     /* selected rows, soft badges */
+  --color-primary-border: #FDBA74;   /* focus rings, accent borders */
+  --color-primary: #F97316;          /* icons, large accents */
+  --color-primary-action: #EA580C;   /* buttons with white text, links */
+  --color-primary-hover: #C2410C;    /* hover / pressed */
+  --color-on-primary: #FFFFFF;       /* text on primary-action */
+
+  /* Secondary (green) */
+  --color-secondary-soft: #DCFCE7;
+  --color-secondary: #22C55E;
+  --color-secondary-action: #16A34A;
+  --color-secondary-hover: #15803D;
+  --color-on-secondary: #FFFFFF;
+
+  /* Surfaces and text */
+  --color-background: #FFFBF5;       /* app background */
+  --color-surface: #FFFFFF;          /* cards, modals, tables */
+  --color-border: #E7E0D8;
+  --color-text: #292524;
+  --color-text-muted: #78716C;
+
+  /* Status: submission */
+  --color-status-submitted: #15803D;
+  --color-status-submitted-bg: #DCFCE7;
+  --color-status-late: #C2410C;
+  --color-status-late-bg: #FFEDD5;
+  --color-status-missing: #B91C1C;
+  --color-status-missing-bg: #FEE2E2;
+  --color-status-graded: #1D4ED8;
+  --color-status-graded-bg: #DBEAFE;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --color-primary-subtle: #2B1A0E;
+  --color-primary-soft: #43230F;
+  --color-primary-border: #9A3412;
+  --color-primary: #F97316;
+  --color-primary-action: #EA580C;
+  --color-primary-hover: #FB923C;
+  --color-on-primary: #1C1917;
+
+  --color-secondary-soft: #12351F;
+  --color-secondary: #4ADE80;
+  --color-secondary-action: #22C55E;
+  --color-secondary-hover: #4ADE80;
+  --color-on-secondary: #052E16;
+
+  --color-background: #1C1917;
+  --color-surface: #292524;
+  --color-border: #44403C;
+  --color-text: #F5F5F4;
+  --color-text-muted: #A8A29E;
+
+  --color-status-submitted: #86EFAC;
+  --color-status-submitted-bg: #14532D;
+  --color-status-late: #FDBA74;
+  --color-status-late-bg: #431407;
+  --color-status-missing: #FCA5A5;
+  --color-status-missing-bg: #450A0A;
+  --color-status-graded: #93C5FD;
+  --color-status-graded-bg: #172554;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--color-background);
+  color: var(--color-text);
+  margin: 0;
+  padding: 0;
+}
