@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import jwt from "jsonwebtoken";
-import { query } from "../../utils/db.ts";
+import { query } from "../../utils/db.js";
 
 export default async function authMe(req: VercelRequest, res: VercelResponse) {
   const authHeader = req.headers.authorization;

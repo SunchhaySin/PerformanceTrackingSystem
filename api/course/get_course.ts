@@ -1,4 +1,4 @@
-import { withAuth } from "../../utils/auth.ts";
+import { withAuth } from "../../utils/auth.js";
 import { query } from "../../utils/db.js";
 
 export default withAuth(async (_req, res, user) => {

@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { query } from "../../utils/db.ts";
+import { query } from "../../utils/db.js";
 
 export default async function loginInstructor(
   req: VercelRequest,

@@ -1,4 +1,3 @@
-
 import { LogOut, UserMinus } from "lucide-react";
 
 type ConfirmProps = {

@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { withAuth } from "../../utils/auth.ts";
-import { query, insert} from "../../utils/db.ts";
+import { withAuth } from "../../utils/auth.js";
+import { query, insert} from "../../utils/db.js";
 
 export default withAuth(async (req, res, user) => {
   // GET: list the codes this instructor created

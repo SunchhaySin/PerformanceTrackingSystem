@@ -1,5 +1,5 @@
-import { withAuth } from "../../utils/auth.ts";
-import { query } from "../../utils/db.ts";
+import { withAuth } from "../../utils/auth.js";
+import { query } from "../../utils/db.js";
 
 export default withAuth(async (req, res, user) => {
   if (req.method !== "GET") {
