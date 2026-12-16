@@ -33,7 +33,7 @@ const roles = [
 
 export default function Landing({ onLogin, onCreateProfile }: LandingProps) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-10 bg-gradient-to-b from-(--color-primary-subtle) to-(--color-background) px-4 py-10 sm:py-16">
+    <div className="flex flex-1 flex-col items-center justify-center gap-10 bg-linear-to-b from-(--color-primary-subtle) to-(--color-background) px-4 py-10 sm:py-16">
       <section className="max-w-3xl text-center">
         <h1 className="text-3xl font-bold tracking-tight text-(--color-text) sm:text-4xl">
           Track assignments and grades in one place

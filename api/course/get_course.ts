@@ -1,7 +1,7 @@
 import { withAuth } from "../../utils/auth.ts";
 import { query } from "../../utils/db.js";
 
-export default withAuth(async (req, res, user) => {
+export default withAuth(async (_req, res, user) => {
 
   const isInstructor = user.role === "instructor";
 

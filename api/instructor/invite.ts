@@ -30,4 +30,4 @@ export default withAuth(async (req, res, user) => {
   }
 
   res.status(405).json({ error: "Use GET or POST" });
-}, "instructor");
+}, ["instructor"]);
