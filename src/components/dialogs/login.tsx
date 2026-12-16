@@ -1,16 +1,15 @@
 import { useState, type FormEvent } from "react";
 import {
-  UserRound, Lock, Eye, EyeOff, GraduationCap, Presentation,
+  UserRound, Lock, Eye, EyeOff, GraduationCap, Presentation, CircleAlert 
 } from "lucide-react";
-
-type Role = "student" | "instructor";
+import type { Role, User } from "../../types/user"; 
 
 export default function Login({
   initialRole = "student",
-  onDone,
+  onSuccess,
 }: {
   initialRole?: Role;
-  onDone?: () => void;
+  onSuccess?: (info: User) => void 
 }) {
   const [role, setRole] = useState<Role>(initialRole);
   const [identifier, setIdentifier] = useState("");
@@ -26,15 +25,21 @@ export default function Login({
     setError("");
     setLoading(true);
     try {
-      const res = await fetch(`/api/auth/${role}/login`, {
+      const res = await fetch(`/api/login/${role}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ identifier: identifier.trim(), password }),
       });
       if (!res.ok) throw new Error("Invalid ID/email or password");
-      const { token } = await res.json();
+      const { token, email } = await res.json();
+
       localStorage.setItem("token", token);
-      onDone?.();
+      const me = await fetch("/api/auth/me", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!me.ok) throw new Error("Could not load your profile");
+      
+      onSuccess?.((await me.json()) as User);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
@@ -56,7 +61,7 @@ export default function Login({
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex w-full max-w-sm flex-col gap-5 rounded-2xl border border-border  bg-(--color-on-primary) p-6 shadow-xl sm:p-8"
+      className="flex w-full min-w-sm flex-col gap-5 rounded-2xl border border-border bg-(--color-on-primary) p-6 shadow-xl sm:p-6"
     >
       <div>
         <h1 className="text-2xl font-semibold text-text">
@@ -116,16 +121,19 @@ export default function Login({
       </fieldset>
 
       {error && (
-        <p role="alert" className="rounded-lg bg-status-missing-bg px-3 py-2 text-sm text-status-missing">
-          {error}
-        </p>
+        <div className="flex items-center justify-center text-red-600">
+            <CircleAlert className="mt-0.5 size-5 shrink-0" />
+            <p role="alert" className="rounded-lg bg-status-missing-bg px-3 py-2 text-sm text-status-missing">
+            {error}
+            </p>
+        </div>
       )}
 
       <button
         type="submit" disabled={loading}
         className="h-11 rounded-lg bg-(--color-primary) font-medium text-on-primary hover:bg-(--color-primary-hover) disabled:opacity-60"
       >
-        {loading ? "Signing in…" : "Login"}
+        {loading ? "Logging in…" : "Login"}
       </button>
     </form>
   );
