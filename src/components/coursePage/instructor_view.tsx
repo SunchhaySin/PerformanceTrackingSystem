@@ -49,35 +49,96 @@ function StudentsTab({ course }: { course: Course }) {
       {course.students.length === 0 ? (
         <p className="text-sm text-(--color-text-muted)">No students yet.</p>
       ) : (
-        <ul className="flex w-full min-w-0 flex-1 flex-col gap-2 overflow-y-auto">
+        <ul className="flex w-full min-w-0 flex-1 flex-col gap-3 overflow-y-auto">
           {course.students.map((s) => {
             const isDropped = s.status === "dropped";
+
             return (
               <li
                 key={s.id}
-                className={`flex items-center justify-between gap-3 rounded-xl border p-3 text-sm ${
+                className={`w-full min-w-0 rounded-xl border p-4 ${
                   isDropped
                     ? "border-dashed border-(--color-border) opacity-60"
                     : "border-(--color-border)"
                 }`}
               >
-                <div className="min-w-0">
-                  <p className="truncate font-medium text-(--color-text)">
-                    {s.firstName} {s.lastName}
-                  </p>
-                  <p className="truncate text-(--color-text-muted)">
-                    {s.email}
-                  </p>
+                {/* Student information */}
+                <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="font-semibold text-(--color-text)">
+                      {s.firstName} {s.lastName}
+                    </h3>
+                    <p className="mt-1 break-all text-sm text-(--color-text-muted)">
+                      {s.email}
+                    </p>
+                  </div>
+                  <div className="ml-auto flex shrink-0 flex-col items-end gap-2">
+                    <span
+                      className={`self-end rounded-full px-2.5 py-1 text-xs font-medium ${
+                        isDropped
+                          ? "bg-(--color-status-missing-bg) text-(--color-status-missing)"
+                          : "bg-(--color-status-submitted-bg) text-(--color-status-submitted)"
+                      }`}
+                    >
+                      {isDropped ? "Dropped" : "Enrolled"}
+                    </span>
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-(--color-primary-subtle) px-3 py-1.5">
+                      <span className="text-xs text-(--color-text-muted)">
+                        Academic Year
+                      </span>
+                      <span className="text-xs font-semibold text-(--color-primary-action)">
+                        {s.academicYear || "N/A"}
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <span
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
-                    isDropped
-                      ? "bg-(--color-status-missing-bg) text-(--color-status-missing)"
-                      : "bg-(--color-status-submitted-bg) text-(--color-status-submitted)"
-                  }`}
-                >
-                  {isDropped ? "Dropped" : "Enrolled"}
-                </span>
+
+                {/* Academic information */}
+                <div className="mt-4 border-t border-(--color-border) pt-3">
+                  <h4 className="mb-3 text-xs font-semibold uppercase tracking-wide text-(--color-text-muted)">
+                    Academic Information
+                  </h4>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <p className="text-xs text-(--color-text-muted)">
+                        Faculty
+                      </p>
+                      <p className="mt-1 text-sm font-medium text-(--color-text)">
+                        {s.faculty || "Not specified"}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-xs text-(--color-text-muted)">Major</p>
+                      <p className="mt-1 text-sm font-medium text-(--color-text)">
+                        {s.major || "Not specified"}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-xs text-(--color-text-muted)">
+                        Division
+                      </p>
+                      <p className="mt-1 text-sm font-medium text-(--color-text)">
+                        {s.division || "Not specified"}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-xs text-(--color-text-muted)">
+                        Enrolled Date
+                      </p>
+                      <p className="mt-1 text-sm font-medium text-(--color-text)">
+                        {new Date(s.enrolledAt).toLocaleDateString(undefined, {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        })}
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </li>
             );
           })}
@@ -128,14 +189,16 @@ export default function InstructorCourseView() {
       load: s.load,
     })),
   );
-
+  
   useEffect(() => {
-    if (courseCode) loadSubmissions(courseCode);
+    if (!course) return;
+    loadSubmissions(courseCode);
+    loadAssignments(course!.id);
   }, [courseCode, loadSubmissions]);
-
+  
   const tabParam = params.get("tab");
   const tab: TabId = isTab(tabParam) ? tabParam : "students"; // default tab
-
+  
   const course = courses.find(
     (c) => c.courseCode.toUpperCase() === courseCode.toUpperCase(),
   );

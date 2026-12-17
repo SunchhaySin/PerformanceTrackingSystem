@@ -6,8 +6,9 @@ export type CourseStudent = {
   faculty: string | null;
   major: string | null;
   division: string | null;
+  academicYear: string;
   enrolledAt: string;
-  status: "enrolled" | "dropped";
+  status: "enrolled" | "completed" | "dropped";
 };
 
 export type Course = {

@@ -48,6 +48,7 @@ const getCourses = withAuth(
                 sp.faculty,
                 sp.major,
                 sp.division,
+                sp.academic_year AS academicYear,
                 e.status,
                 DATE_FORMAT(e.enrolled_at, '%Y-%m-%dT%H:%i:%sZ') AS enrolledAt
          FROM enrolled_courses e
