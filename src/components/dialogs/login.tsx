@@ -25,7 +25,7 @@ export default function Login({
     setError("");
     setLoading(true);
     try {
-      const res = await fetch(`/api/login/${role}`, {
+      const res = await fetch(`/api/auth/login/${role}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ identifier: identifier.trim(), password }),

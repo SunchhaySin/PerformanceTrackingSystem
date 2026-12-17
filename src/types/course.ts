@@ -7,6 +7,7 @@ export type CourseStudent = {
   major: string | null;
   division: string | null;
   enrolledAt: string;
+  status: "enrolled" | "dropped";
 };
 
 export type Course = {
@@ -17,6 +18,7 @@ export type Course = {
   major: string;
   numSeats: number;
   numEnrolled: number;
+  status?: "enrolled" | "dropped"; 
   instructor: {
     id: string;
     firstName: string;

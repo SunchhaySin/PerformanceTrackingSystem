@@ -83,7 +83,7 @@ export default function CreateCourse({
 
     setLoading(true);
     try {
-      const res = await fetch("/api/course/add_course", {
+      const res = await fetch("/api/course?action=create", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

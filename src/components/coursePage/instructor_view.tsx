@@ -1,9 +1,20 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Users, ClipboardList, Inbox, GraduationCap } from "lucide-react";
+import {
+  ArrowLeft,
+  Users,
+  ClipboardList,
+  Inbox,
+  GraduationCap,
+} from "lucide-react";
 import { useCourses } from "../../store/instructor/course_store";
 import type { Course } from "../../types/course";
-import AssignmentsTab from "../instructor/assignment_tab";
+import AssignmentsTab from "./tabs/instructor/assignment_tab";
+import SubmissionsTab from "./tabs/instructor/submissions_tabs";
+import { useSubmissions } from "../../store/instructor/submission_store";
+import { useAssignments } from "../../store/instructor/assignment_store";
+import GradesTab from "./tabs/instructor/grade_tab";
+import { useShallow } from "zustand/shallow";
 
 const TABS = [
   { id: "students", label: "Students", icon: Users },
@@ -18,10 +29,7 @@ const isTab = (v: string | null): v is TabId => TABS.some((t) => t.id === v);
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section
-      role="tabpanel"
-      className="rounded-3xl border border-(--color-border) bg-(--color-surface) p-6 shadow-xl"
-    >
+    <section className="flex min-h-0 w-full min-w-0 max-w-full flex-col overflow-hidden rounded-3xl border border-(--color-border) bg-(--color-surface) p-4 shadow-xl sm:p-6">
       <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-(--color-primary-action)">
         {title}
       </h2>
@@ -31,31 +39,50 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function StudentsTab({ course }: { course: Course }) {
+  const dropped = course.students.filter((s) => s.status === "dropped").length;
+  const active = course.students.length - dropped;
+
   return (
-    <Panel title="Enrolled students">
+    <Panel
+      title={`Students (${active} enrolled${dropped ? `, ${dropped} dropped` : ""})`}
+    >
       {course.students.length === 0 ? (
-        <p className="text-sm text-(--color-text-muted)">No students enrolled yet.</p>
+        <p className="text-sm text-(--color-text-muted)">No students yet.</p>
       ) : (
-        <ul className="flex flex-col gap-2">
-          {course.students.map((s) => (
-            <li
-              key={s.id}
-              className="rounded-xl border border-(--color-border) p-3 text-sm text-(--color-text)"
-            >
-              {s.firstName} {s.lastName}
-              <span className="ml-2 text-(--color-text-muted)">{s.email}</span>
-            </li>
-          ))}
+        <ul className="flex w-full min-w-0 flex-1 flex-col gap-2 overflow-y-auto">
+          {course.students.map((s) => {
+            const isDropped = s.status === "dropped";
+            return (
+              <li
+                key={s.id}
+                className={`flex items-center justify-between gap-3 rounded-xl border p-3 text-sm ${
+                  isDropped
+                    ? "border-dashed border-(--color-border) opacity-60"
+                    : "border-(--color-border)"
+                }`}
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-(--color-text)">
+                    {s.firstName} {s.lastName}
+                  </p>
+                  <p className="truncate text-(--color-text-muted)">
+                    {s.email}
+                  </p>
+                </div>
+                <span
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
+                    isDropped
+                      ? "bg-(--color-status-missing-bg) text-(--color-status-missing)"
+                      : "bg-(--color-status-submitted-bg) text-(--color-status-submitted)"
+                  }`}
+                >
+                  {isDropped ? "Dropped" : "Enrolled"}
+                </span>
+              </li>
+            );
+          })}
         </ul>
       )}
-    </Panel>
-  );
-}
-
-function ComingSoon({ title }: { title: string }) {
-  return (
-    <Panel title={title}>
-      <p className="text-sm text-(--color-text-muted)">Nothing here yet.</p>
     </Panel>
   );
 }
@@ -72,10 +99,46 @@ export default function InstructorCourseView() {
     load();
   }, [load]);
 
-  const tabParam = params.get("tab");
-  const tab: TabId = isTab(tabParam) ? tabParam : "students";   // default tab
+  const {
+    submissions,
+    loading: subLoading,
+    error: subError,
+    load: loadSubmissions,
+    update: updateSubmission,
+  } = useSubmissions(
+    useShallow((s) => ({
+      submissions: s.submissions,
+      loading: s.loading,
+      error: s.error,
+      load: s.load,
+      update: s.update,
+    })),
+  );
 
-  const course = courses.find((c) => c.courseCode.toUpperCase() === courseCode.toUpperCase());
+  const {
+    assignments,
+    loading: assignmentLoading,
+    error: assignmentError,
+    load: loadAssignments,
+  } = useAssignments(
+    useShallow((s) => ({
+      assignments: s.assignments,
+      loading: s.loading,
+      error: s.error,
+      load: s.load,
+    })),
+  );
+
+  useEffect(() => {
+    if (courseCode) loadSubmissions(courseCode);
+  }, [courseCode, loadSubmissions]);
+
+  const tabParam = params.get("tab");
+  const tab: TabId = isTab(tabParam) ? tabParam : "students"; // default tab
+
+  const course = courses.find(
+    (c) => c.courseCode.toUpperCase() === courseCode.toUpperCase(),
+  );
 
   const back = (
     <Link
@@ -88,24 +151,28 @@ export default function InstructorCourseView() {
 
   if (!course) {
     return (
-      <div className="mx-auto w-full max-w-3xl p-6">
+      <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col p-4 sm:p-6">
         {back}
         <p className="text-(--color-text-muted)">
-          {loading ? "Loading course…" : `Course "${courseCode}" was not found.`}
+          {loading
+            ? "Loading course…"
+            : `Course "${courseCode}" was not found.`}
         </p>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl p-6">
+    <div className="mx-auto flex h-full w-full min-w-0 max-w-3xl min-h-0 flex-col overflow-hidden p-4 sm:p-6">
       {back}
 
       <header className="rounded-3xl border border-(--color-border) bg-(--color-surface) p-6 shadow-xl">
         <p className="text-sm font-semibold uppercase tracking-wide text-(--color-primary-action)">
           {course.courseCode}
         </p>
-        <h1 className="text-2xl font-bold text-(--color-text)">{course.courseName}</h1>
+        <h1 className="text-2xl font-bold text-(--color-text)">
+          {course.courseName}
+        </h1>
         <p className="mt-1 text-sm text-(--color-text-muted)">
           {course.faculty} / {course.major}
         </p>
@@ -117,7 +184,7 @@ export default function InstructorCourseView() {
       <div
         role="tablist"
         aria-label="Course sections"
-        className="mt-6 flex gap-1 overflow-x-auto rounded-xl border border-(--color-border) bg-(--color-surface) p-1"
+        className="mt-6 flex w-full min-w-0 max-w-full gap-1 overflow-x-auto rounded-xl border border-(--color-border) bg-(--color-surface) p-1"
       >
         {TABS.map(({ id, label, icon: Icon }) => {
           const active = tab === id;
@@ -127,7 +194,11 @@ export default function InstructorCourseView() {
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setParams(id === "students" ? {} : { tab: id }, { replace: true })}
+              onClick={() =>
+                setParams(id === "students" ? {} : { tab: id }, {
+                  replace: true,
+                })
+              }
               className={`flex flex-1 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                 active
                   ? "bg-(--color-primary-action) text-(--color-on-primary) shadow-sm"
@@ -141,11 +212,35 @@ export default function InstructorCourseView() {
         })}
       </div>
 
-      <div className="mt-4">
+      <div className="mt-4 flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden">
         {tab === "students" && <StudentsTab course={course} />}
-        {tab === "assignments" && <AssignmentsTab course={course} />}
-        {tab === "submissions" && <ComingSoon title="Submissions" />}
-        {tab === "grades" && <ComingSoon title="Grades" />}
+        {tab === "assignments" && (
+          <AssignmentsTab
+            course={course}
+            assignments={assignments}
+            loading={assignmentLoading}
+            error={assignmentError}
+            onRefresh={() => {
+              if (course?.id) loadAssignments(course.id);
+            }}
+          />
+        )}
+        {tab === "submissions" && (
+          <SubmissionsTab
+            submissions={submissions}
+            loading={subLoading}
+            error={subError}
+            onRefresh={() => loadSubmissions(courseCode)}
+          />
+        )}
+        {tab === "grades" && (
+          <GradesTab
+            submissions={submissions}
+            loading={subLoading}
+            error={subError}
+            onGraded={updateSubmission}
+          />
+        )}
       </div>
     </div>
   );

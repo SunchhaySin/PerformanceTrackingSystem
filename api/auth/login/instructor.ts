@@ -1,12 +1,11 @@
-
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { query } from "../../utils/db.js";
+import { query } from "../../../utils/db.js";
 
-export default async function loginStudent(
+export default async function loginInstructor(
   req: VercelRequest,
-  res: VercelResponse
+  res: VercelResponse,
 ) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -21,28 +20,23 @@ export default async function loginStudent(
     !password
   ) {
     return res.status(400).json({
-      error: "Please enter your ID or email and password",
+      error: "Please enter your email and password",
     });
   }
 
   try {
-    const id = identifier.trim();
-
     const users = await query(
-      `SELECT u.id, u.email, u.role, u.password_hash
-       FROM users u
-       JOIN student_profiles p ON p.student_id = u.id
-       WHERE u.role = 'student'
-       AND (u.email = ? OR p.student_id = ?)
-       LIMIT 1`,
-      [id.toLowerCase(), id]
+      `SELECT id, email, role, password_hash
+   FROM users
+   WHERE role = 'instructor' AND email = ?
+   LIMIT 1`,
+      [identifier.trim().toLowerCase()],
     );
 
     const user = users[0];
-
     if (!user) {
       return res.status(401).json({
-        error: "Invalid ID/email or password",
+        error: "Invalid email or password",
       });
     }
 
@@ -50,14 +44,14 @@ export default async function loginStudent(
 
     if (!ok) {
       return res.status(401).json({
-        error: "Invalid ID/email or password",
+        error: "Invalid email or password",
       });
     }
 
     const token = jwt.sign(
-      { userId: user.id, role: "student" },
+      { userId: user.id, role: "instructor" },
       process.env.JWT_SECRET!,
-      { expiresIn: "8h" }
+      { expiresIn: "8h" },
     );
 
     return res.status(200).json({
@@ -65,9 +59,8 @@ export default async function loginStudent(
       email: user.email,
       role: user.role,
     });
-
   } catch (error) {
-    console.error("Student login error:", error);
+    console.error("Instructor login error:", error);
 
     return res.status(500).json({
       error: "Login failed, please try again",

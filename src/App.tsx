@@ -14,6 +14,8 @@ import type { Role, User } from "./types/user";
 import { useCourses } from "./store/instructor/course_store";
 import  Modal  from "./components/modal";
 import InstructorCourseView from "./components/coursePage/instructor_view";
+import StudentCourseView from "./components/coursePage/student_view";
+import { useStudent } from "./store/students/course_store"
 
 type AuthMode = "login" | "signup" | null;
 
@@ -74,6 +76,7 @@ function App() {
 
   const logOut = () => {
     localStorage.removeItem("token");
+    useStudent.getState().reset();
     useCourses.getState().reset();
     setIsLoggedIn(null);
     setIsConfirm(false);
@@ -85,7 +88,7 @@ function App() {
   const navigate = useNavigate();
 
   return (
-    <div className="flex h-dvh w-dvw flex-col text-(--color-text)">
+    <div className="flex h-dvh w-full min-w-0 flex-col overflow-x-hidden text-(--color-text)">
       <Header
         onLogin={() => openLogin()}
         onLogout={() => setIsConfirm(true)}
@@ -93,45 +96,48 @@ function App() {
         isLoggedIn={isLoggedIn}
       />
 
-      <main className="flex flex-1 flex-col overflow-y-auto">
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <Landing
-                onLogin={openLogin}
-                onCreateProfile={() => setAuthMode("signup")}
-              />
-            }
-          />
-          <Route
-            element={
-              <ProtectedRoute
-                isLoggedIn={isLoggedIn}
-                allowedRole="student"
-                authLoading={authLoading}
-              />
-            }
-          >
-            <Route path="/dashboard" element={<StudentDashboard />} />
-          </Route>
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <Landing
+                  onLogin={openLogin}
+                  onCreateProfile={() => setAuthMode("signup")}
+                />
+              }
+            />
+            <Route
+              element={
+                <ProtectedRoute
+                  isLoggedIn={isLoggedIn}
+                  allowedRole="student"
+                  authLoading={authLoading}
+                />
+              }
+            >
+              <Route path="/dashboard" element={<StudentDashboard />} />
+              <Route path="/my-courses/:courseCode" element={<StudentCourseView />} />
+            </Route>
 
-          <Route
-            element={
-              <ProtectedRoute
-                isLoggedIn={isLoggedIn}
-                allowedRole="instructor"
-                authLoading={authLoading}
-              />
-            }
-          >
-            <Route path="/instructor" element={<InstructorDashboard user={isLoggedIn}/>} />
-            <Route path="/courses/:courseCode" element={<InstructorCourseView />} />
-          </Route>
+            <Route
+              element={
+                <ProtectedRoute
+                  isLoggedIn={isLoggedIn}
+                  allowedRole="instructor"
+                  authLoading={authLoading}
+                />
+              }
+            >
+              <Route path="/instructor" element={<InstructorDashboard user={isLoggedIn}/>} />
+              <Route path="/courses/:courseCode" element={<InstructorCourseView />} />
+            </Route>
 
-          {/* Routes the user back to the right path "/" */}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+            {/* Routes the user back to the right path "/" */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
       </main>
 
       {authMode === "login" && (

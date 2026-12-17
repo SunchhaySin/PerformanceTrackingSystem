@@ -35,7 +35,7 @@ export default function InstructorDashboard({
   if (!user) return null;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col items-center gap-10 bg-linear-to-b from-(--color-primary-subtle) to-(--color-background) px-4 py-10 sm:py-16">
+    <div className="flex min-h-0 flex-1 flex-col items-center gap-10 overflow-hidden bg-linear-to-b from-(--color-primary-subtle) to-(--color-background) px-4 py-10 sm:py-16">
       <section className="max-w-3xl text-center">
         <h1 className="text-2xl font-bold tracking-tight text-(--color-text) sm:text-4xl">
           Welcome, {user.firstName}
@@ -55,12 +55,12 @@ export default function InstructorDashboard({
         </div>
       </section>
 
-      <section className="flex w-full max-w-3xl min-h-0 flex-[0_1_auto] flex-col rounded-3xl border border-(--color-border) bg-(--color-surface) p-4 shadow-xl">
+      <section className="flex min-h-0 w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-(--color-border) bg-(--color-surface) p-5 shadow-xl sm:p-6">
         <div className="mb-3 flex shrink-0 items-center justify-between">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-(--color-primary-action)">
             Your courses
           </h2>
-
+          <hr className="text-(--color-border)" />
           {loading && (
             <span className="text-xs text-(--color-text-muted)">
               Refreshing…

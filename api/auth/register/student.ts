@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { transaction } from "../../utils/db.js";
+import { transaction } from "../../../utils/db.js";
 import { randomUUID } from "node:crypto";
 
 export default async function registerStudent(

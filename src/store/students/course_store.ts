@@ -38,7 +38,7 @@ export const useStudent = create<StudentState>()(
         set({ loading: true, error: "" });
 
         try {
-          const res = await fetch("/api/course/get_course", {
+          const res = await fetch("/api/course?action=list", {
             headers: {
               Authorization: `Bearer ${localStorage.getItem("token")}`,
             },
@@ -67,7 +67,7 @@ export const useStudent = create<StudentState>()(
         set({ availableLoading: true, availableError: "" });
 
         try {
-          const res = await fetch("/api/course/list", {
+          const res = await fetch("/api/course?action=available", {
             headers: {
               Authorization: `Bearer ${localStorage.getItem("token")}`,
             },

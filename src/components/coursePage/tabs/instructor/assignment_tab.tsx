@@ -1,22 +1,21 @@
 import { useEffect, useState } from "react";
-import { Plus, ClipboardList } from "lucide-react";
-import type { Course } from "../../types/course";
-import { useAssignments } from "../../store/instructor/assignment_store";
-import CreateAssignment from "../dialogs/assignment/create_assignment";
-import Modal from "../modal";
+import { Plus, ClipboardList, RefreshCw } from "lucide-react";
+import type { Course } from "../../../../types/course";
+import { useAssignments } from "../../../../store/instructor/assignment_store";
+import CreateAssignment from "../../../dialogs/assignment/create_assignment";
+import Modal from "../../../modal";
+import type { Assignment } from "../../../../types/assignments";
 
-export default function AssignmentsTab({ course }: { course: Course }) {
-  const assignments = useAssignments((s) => s.assignments);
-  const loading = useAssignments((s) => s.loading);
-  const error = useAssignments((s) => s.error);
-  const load = useAssignments((s) => s.load);
+interface assignmentProps {
+  course: Course;
+  assignments: Assignment[];
+  loading: boolean;
+  error: string;
+  onRefresh: () => void;
+}
 
+export default function AssignmentsTab({ course, assignments, loading, error, onRefresh }: assignmentProps) {
   const [isCreateAssignment, setIsCreateAssignment] = useState(false);
-
-  useEffect(() => {
-    load(course.id);
-  }, [course.id, load]);
-
   const getDueStatus = (dueDate: string) => {
     const now = new Date();
     const due = new Date(dueDate);
@@ -48,15 +47,25 @@ export default function AssignmentsTab({ course }: { course: Course }) {
         <h2 className="text-sm font-semibold uppercase tracking-wide text-(--color-primary-action)">
           Assignments
         </h2>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onRefresh}
+            aria-label="Refresh assignments"
+            className="rounded-lg p-2 text-(--color-text-muted) hover:bg-(--color-primary-subtle) hover:text-(--color-text)"
+          >
+            <RefreshCw className="size-4" />
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setIsCreateAssignment(true)}
-          className="inline-flex items-center gap-2 rounded-lg bg-(--color-primary-action) px-4 py-2 text-sm font-medium text-(--color-on-primary) hover:bg-(--color-primary-hover)"
-        >
-          <Plus className="size-4" />
-          Create assignment
-        </button>
+          <button
+            type="button"
+            onClick={() => setIsCreateAssignment(true)}
+            className="inline-flex items-center gap-2 rounded-lg bg-(--color-primary-action) px-4 py-2 text-sm font-medium text-(--color-on-primary) hover:bg-(--color-primary-hover)"
+          >
+            <Plus className="size-4" />
+            Create assignment
+          </button>
+        </div>
       </div>
       <hr className="text-(--color-border)" />
       <div className="min-h-0 flex-1 overflow-y-auto mt-4">

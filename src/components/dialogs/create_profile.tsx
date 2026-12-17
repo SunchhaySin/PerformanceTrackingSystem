@@ -183,7 +183,7 @@ export default function CreateProfile({
         email: f.email.trim().toLowerCase(),
       };
 
-      const res = await fetch(`/api/register/${profileType}`, {
+      const res = await fetch(`/api/auth/register/${profileType}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload), // age is NOT sent: the server derives it from dob
@@ -421,15 +421,16 @@ export default function CreateProfile({
             />
           </Field>
           <Field
-            label="Invite code"
+            label="Invite code (Currently Unsupported)"
             icon={<KeyRound />}
             className="sm:col-span-2"
           >
             <input
-              placeholder="Provided by your administrator"
+              placeholder="Provided by your administrator - (Awaiting Future Update)"
               value={f.inviteCode}
               onChange={set("inviteCode")}
               className={inputEl}
+              disabled={true}
             />
           </Field>
         </Section>
